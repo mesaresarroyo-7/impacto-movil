@@ -96,7 +96,7 @@ La comparación de datos, RLS y las tres comprobaciones de permisos aprobadas se
 
 Para un proyecto Supabase nuevo, ejecutar `supabase/schema.sql`, después `supabase/fixes.sql` y finalmente `supabase/review-hardening.sql`. Configurar las cuentas, equipo, catálogo y URL de Auth de esa instalación. El frontend requiere `.env.local` con URL y clave publicable; las credenciales administrativas quedan fuera del código.
 
-El repositorio privado de destino fue creado en https://github.com/mesaresarroyo-7/impacto-movil. La confirmación del envío final y de su referencia remota se realiza al terminar la entrega; este documento no atribuye un push que todavía no se haya comprobado.
+El código y sus instrucciones fueron enviados al repositorio privado https://github.com/mesaresarroyo-7/impacto-movil, rama main. El commit de la entrega de código es bddcc70baae406ab170fc294fc5a3b2ea4776367; la referencia remota coincidió con el commit local. Se incluyeron 51 archivos y se verificó la exclusión de credenciales, variables locales, respaldos y datos de .local.
 
 `INICIAR.cmd` y `DETENER.cmd` cuentan con la prueba previa de inicio, reutilización de una instancia propia y apagado. La aplicación publicada puede usarse directamente desde su URL sin iniciar Vite en el equipo.
 
@@ -108,6 +108,7 @@ El repositorio privado de destino fue creado en https://github.com/mesaresarroyo
 - **Correo:** falta configurar SMTP para las confirmaciones de cuentas externas.
 - **Recuperación completa:** la restauración PostgreSQL local no valida por sí sola una reconstrucción de todos los servicios Supabase; el RNF08 de respaldo gestionado conserva el pendiente indicado.
 - **SISAC:** permanece fuera de la integración automática y se opera manualmente.
+
 
 
 

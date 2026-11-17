@@ -99,3 +99,7 @@ Versión **1.1.0**, despliegue de producción `dpl_YNLfxLRkXBG9BS7p8xF6mYUqyqPn`
 
 Se comprobó en el navegador publicado el cambio de cuenta entre pestañas, la eliminación del detalle anterior, el acceso del asesor a su propia cartera y la carga del reporte. Supabase tiene configuradas las URL de retorno de la aplicación. `.local/vercel-deployment.json` conserva la identificación de la entrega; `.vercel/project.json` registra la vinculación local sin tokens.
 
+
+## Código versionado
+
+Repositorio privado: https://github.com/mesaresarroyo-7/impacto-movil, rama main. El código, pruebas, SQL e instrucciones están subidos y la referencia remota fue verificada. Las credenciales, datos locales y respaldos están excluidos del repositorio.
