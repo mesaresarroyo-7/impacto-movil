@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.local/
+.env*
+CREDENCIALES.txt
+scripts/
+supabase/
+*.cmd
+*.md
+*.tsbuildinfo
+.git/

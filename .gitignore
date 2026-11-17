@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.local/
+*.log
+CREDENCIALES.txt
+.vercel/
+.env*
+!.env.example
+CREDENCIALES*.txt
+backups/
+*.dump
+*.backup
+*.tsbuildinfo

@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';
+import { verifyReview } from './verify-review.mjs';
+import { verifyConcurrency } from './verify-concurrency.mjs';
+const env=Object.fromEntries((await fs.readFile(new URL('../.env.local',import.meta.url),'utf8')).replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(line=>{const i=line.indexOf('=');return [line.slice(0,i),line.slice(i+1)];}));
+const credentials=await fs.readFile(new URL('../CREDENCIALES.txt',import.meta.url),'utf8');
+const password=credentials.match(/Contrasena de las cuatro cuentas:\s*(\S+)/)?.[1];
+if(!password)throw new Error('Configura las cuentas ficticias en CREDENCIALES.txt.');
+const common={url:env.VITE_SUPABASE_URL,key:env.VITE_SUPABASE_PUBLISHABLE_KEY,password,onProgress:console.log};
+const mode=process.argv[2];
+if(!['revision','concurrencia'].includes(mode))throw new Error('Usa revision o concurrencia');
+const report=mode==='revision'?await verifyReview({...common,emails:Object.fromEntries(['supervisor','asesor','asesor2'].map(x=>[x,x+'@impactomovil.test']))}):await verifyConcurrency({...common,emails:{asesores:['asesor','asesor2','asesor3','asesor4'].map(x=>x+'@impactomovil.test'),controles:['control','control2','control3','control4'].map(x=>x+'@impactomovil.test')}});
+await fs.mkdir(new URL('../.local/',import.meta.url),{recursive:true});
+await fs.writeFile(new URL('../.local/verificacion-'+mode+'.json',import.meta.url),JSON.stringify(report,null,2));
+console.log(JSON.stringify({passed:report.passed,total:report.total,summary:report.summary,failed:report.results.filter(x=>!x.passed)}));
+process.exitCode=report.success?0:1;

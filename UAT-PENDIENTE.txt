@@ -1,0 +1,134 @@
+IMPACTO MÓVIL — PRUEBA DE ACEPTACIÓN CON USUARIOS (UAT)
+Estado: PREPARADA. PENDIENTE DE EJECUCIÓN Y CONFORMIDAD DE LA EMPRESA.
+
+Esta guía permite validar el software con personas de la operación. Las pruebas
+programadas del equipo de desarrollo son evidencia técnica y no sustituyen esta
+aceptación. No hay resultados de usuarios ni ahorro de tiempo declarado aquí.
+
+DATOS DE LA SESIÓN
+Fecha y hora: ____________________  Versión / despliegue: ____________________
+Responsable de la empresa: ____________________  Facilitador: _______________
+Entorno: https://impacto-movil.vercel.app
+Participantes: A1, A2, A3, A4 (asesores); C1, C2, C3, C4 (mesa de control).
+Supervisor que habilita las cuentas y verifica el alcance: __________________
+Usar cuentas individuales y clientes ficticios durante esta evaluación.
+
+PREPARACIÓN
+1. Confirmar acceso de los ocho participantes y roles correctos. Cada asesor
+   debe consultar sus ventas; cada control, las ventas del equipo asignado.
+2. Comprobar catálogo vigente, correo para cuentas nuevas y estado del respaldo.
+   Anotar cualquier función pendiente; no marcarla aprobada sin ejecutarla.
+3. Preparar ocho casos equivalentes: cuatro ventas móviles y cuatro de hogar.
+   Incluir DNI, CE, hogar con TV y hogar sin TV. No usar DNI, nombres o celulares
+   de clientes reales. Reservar códigos de caso para correlacionar evidencias.
+4. Preparar un segundo juego equivalente para la posprueba. Mantener el número
+   de campos y la dificultad. Alternar el orden entre participantes si procede.
+5. Abrir un formulario nuevo por caso y registrar interrupciones o pausas. Los
+   borradores reanudados pueden incluir tiempo de pausa en la captura automática.
+
+MEDICIÓN DEL BENEFICIO (OE4)
+Medir la misma etapa en ambos métodos: captura y entrega de datos completos a
+mesa de control. El sistema no automatiza SISAC. Los 25 minutos por operación
+citados en el documento incluyen tareas de SISAC y no deben compararse con el
+cronómetro de este formulario para afirmar un porcentaje de ahorro.
+
+Registrar, por participante y caso:
+Código | Método actual / sistema | Inicio | Fin | Minutos | Datos faltantes o
+incorrectos | Correcciones necesarias | Autor identificable | Incidencias
+A1-01  | _______________________ | ______ | ___ | _______ | ________________
+A2-01  | _______________________ | ______ | ___ | _______ | ________________
+A3-01  | _______________________ | ______ | ___ | _______ | ________________
+A4-01  | _______________________ | ______ | ___ | _______ | ________________
+Repetir filas para cada caso y método. Conservar el registro original.
+
+Tiempo promedio = suma de minutos / casos completados comparables.
+Registros corregidos (%) = casos distintos que necesitaron corrección / casos
+completados × 100. Contar cada caso una sola vez aunque tenga varias correcciones.
+Autoría (%) = casos con autor identificable / casos completados × 100.
+Si una medición no se hizo, consignar «pendiente», nunca cero.
+
+CASOS DE ACEPTACIÓN
+Para cada caso anotar resultado: aprobado / observado / no ejecutado, evidencia,
+participante, incidencia y referencia de venta. Los resultados se llenan al probar.
+
+UAT01 — Acceso individual (RF01, RF02, RNF01).
+Cada participante inicia sesión. Un asesor no puede consultar otra cartera.
+Al desactivar una cuenta, sus operaciones protegidas quedan bloqueadas.
+Resultado / evidencia: _____________________________________________________
+
+UAT02 — Captura móvil (RF03, RF04).
+Registrar una línea nueva y una portabilidad con DNI/CE válidos. Confirmar precio
+del catálogo e identificador único; rechazar documento o celular inválido.
+Resultado / evidencia: _____________________________________________________
+
+UAT03 — Captura de hogar (RF03, RF04).
+Registrar hogar con dirección y distrito; TV permite 1–3 decodificadores y sin TV
+requiere cero. Verificar repetidores 0–2 y precio contratado.
+Resultado / evidencia: _____________________________________________________
+
+UAT04 — Observación y corrección (RF05, RF06).
+Control observa una venta con motivo; asesor corrige y reenvía; control valida.
+La bitácora conserva actores, fechas y transiciones. El precio histórico permanece.
+Resultado / evidencia: _____________________________________________________
+
+UAT05 — Actualización simultánea (RNF02, RNF03).
+Dos controles abren la misma venta. Sólo uno guarda la versión vigente; el otro
+recibe el cambio y puede revisar información actual sin sobrescribirla.
+Resultado / evidencia: _____________________________________________________
+
+UAT06 — Aislamiento entre sesiones (RF01, RF02).
+En dos pestañas, abrir un detalle, cerrar sesión en la otra e ingresar con otro
+usuario. No deben reaparecer detalles, formularios ni listas de la cuenta anterior.
+Resultado / evidencia: _____________________________________________________
+
+UAT07 — Falla de conexión y reintento (RF07, RNF06).
+Con un cliente ficticio, interrumpir la conexión durante un envío. Registrar qué
+observó el usuario. Recuperar conexión y reintentar; debe quedar una sola venta.
+Los campos se conservan y un envío no confirmado no se anuncia como confirmado.
+Resultado / evidencia: _____________________________________________________
+
+UAT08 — Búsqueda, reporte y cierre de mes (RF08, RF09).
+Filtrar por fechas, servicio, estado y responsable. Comparar cantidad, detalle y
+CSV. Probar ambos extremos del periodo y contrastar con las ventas seleccionadas.
+Resultado / evidencia: _____________________________________________________
+
+UAT09 — Indicadores (RF10, RF11).
+Registrar horas de apertura y primer guardado. Contrastar promedio de captura y
+porcentaje de corregidos con los casos usados. Confirmar actualización automática.
+Resultado / evidencia: _____________________________________________________
+
+UAT10 — Catálogo y cuentas (RF02, RF04, RNF02).
+Dos supervisores abren el mismo registro. Guardar un cambio en uno; el formulario
+antiguo debe avisar conflicto, sin recuperar un precio o una activación anterior.
+Resultado / evidencia: _____________________________________________________
+
+UAT11 — Claridad de uso (RNF05).
+Cada participante identifica campos, errores, estados y siguiente acción sin ayuda.
+Anotar dudas concretas, dificultad móvil y tiempo empleado en aprender el flujo.
+Resultado / evidencia: _____________________________________________________
+
+UAT12 — Respaldo y recuperación (RNF08).
+Revisar evidencia de copia diaria con retención de siete días y restauración en un
+entorno aislado. Una exportación CSV o un procedimiento sin ejecutar no equivalen
+a esta prueba. Si se usa otra solución, acordar y documentar el requisito actualizado.
+Resultado / evidencia: _____________________________________________________
+
+EVIDENCIA TÉCNICA COMPLEMENTARIA
+RNF03/RNF04: adjuntar informe de ocho sesiones distintas, cuatro asesores y cuatro
+controles; cuarenta operaciones de guardado y consulta, al menos 38 en hasta tres
+segundos y ninguna fallida. No confundir estos resultados con opiniones de usuarios.
+RNF07: registrar URL del repositorio y commit, instrucciones de instalación y
+configuración separada. No adjuntar contraseñas a la evidencia pública.
+
+CIERRE DE LA SESIÓN
+Casos aprobados: ____ / ____  Observados: ____  No ejecutados: ____
+Incidencia | Efecto | Responsable | Fecha objetivo | Evidencia de corrección
+__________ | ______ | ___________ | ______________ | ______________________
+
+Decisión de la empresa: aceptado / aceptado con observaciones / no aceptado.
+Motivo y condiciones: ______________________________________________________
+Nombre y conformidad del responsable: ______________________________________
+Fecha: ______________________
+
+La aceptación se registra únicamente después de que la empresa ejecute y revise
+los casos. No completar firmas, resultados ni mejoras porcentuales por anticipado.
