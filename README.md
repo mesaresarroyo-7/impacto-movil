@@ -103,9 +103,9 @@ No publique `.env.local`, `CREDENCIALES.txt`, `.local`, secretos ni respaldos. E
 
 ## Despliegue verificado
 
-Versión **1.1.0**, despliegue de producción `dpl_YNLfxLRkXBG9BS7p8xF6mYUqyqPn`, estado **READY**, en https://impacto-movil.vercel.app.
+Versión **1.2.0**, despliegue de producción `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z`, estado **READY**, en https://impacto-movil.vercel.app. La cuenta autorizada del equipo Safari publicó directamente el código del commit `5d900be` con Vercel CLI. El dominio público sirve el formulario con cronómetro y la exportación del Anexo 4.
 
-Se comprobó en el navegador publicado el cambio de cuenta entre pestañas, la eliminación del detalle anterior, el acceso del asesor a su propia cartera y la carga del reporte. Supabase tiene configuradas las URL de retorno de la aplicación. `.local/vercel-deployment.json` conserva la identificación de la entrega; `.vercel/project.json` registra la vinculación local sin tokens.
+La verificación de la versión 1.1.0 incluyó en el navegador el cambio de cuenta entre pestañas, el acceso del asesor a su propia cartera y la carga del reporte. Supabase tiene configuradas las URL de retorno de la aplicación. `.vercel/project.json` registra la vinculación local sin tokens.
 
 
 ## Código versionado

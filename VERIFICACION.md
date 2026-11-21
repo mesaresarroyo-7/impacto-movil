@@ -1,4 +1,16 @@
-# Verificación técnica — Impacto Móvil 1.1.0
+# Verificación técnica de Impacto Móvil
+
+## Versión 1.2.0 del 21 de noviembre de 2026
+
+Vercel compiló el código del commit `5d900bef0dbca55aa87092538b9e0885ded1bde5` como una publicación directa del equipo Safari. El despliegue `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z` está publicado en https://impacto-movil.vercel.app. El dominio público respondió con la versión 1.2.0, el formulario con cronómetro y la descarga del Anexo 4.
+
+La compilación de producción y las 25 pruebas locales pasaron. Las pruebas del formulario comprueban el inicio del cronómetro, los errores de validación, el reintento, la recuperación de un borrador y la conservación de la medición original cuando se corrige una venta. Las del Anexo 4 cubren la selección de fase y jornada, la descarga parcial y la comparación con los casos V01–V08.
+
+En PostgreSQL 17 local se verificaron la repetición de una misma solicitud, el rechazo de un caso duplicado para el mismo asesor, la conservación del plan original y el conteo exclusivo de las correcciones del asesor. Una venta de otra jornada y las ventas ordinarias quedan fuera de la exportación.
+
+En el proyecto Supabase de la aplicación se comprobaron los cinco campos nuevos y la función de exportación. Las 55 ventas anteriores conservaron sus datos sin medición retroactiva. Un supervisor consultó una jornada vacía y la base denegó la misma operación al asesor. Las pruebas técnicas usan datos de prueba. Las fichas de CP14 y las dos jornadas de 32 operaciones se completan con las personas que participan en la medición.
+
+## Versión 1.1.0
 
 Fecha: **16 de noviembre de 2026, America/Lima**.
 
