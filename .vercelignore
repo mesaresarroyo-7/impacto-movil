@@ -4,6 +4,7 @@ dist/
 .env*
 CREDENCIALES.txt
 scripts/
+tests/
 supabase/
 *.cmd
 *.md

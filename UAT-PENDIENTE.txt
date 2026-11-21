@@ -18,28 +18,29 @@ PREPARACIÓN
    debe consultar sus ventas; cada control, las ventas del equipo asignado.
 2. Comprobar catálogo vigente, correo para cuentas nuevas y estado del respaldo.
    Anotar cualquier función pendiente; no marcarla aprobada sin ejecutarla.
-3. Preparar ocho casos equivalentes: cuatro ventas móviles y cuatro de hogar.
-   Incluir DNI, CE, hogar con TV y hogar sin TV. No usar DNI, nombres o celulares
-   de clientes reales. Reservar códigos de caso para correlacionar evidencias.
-4. Preparar un segundo juego equivalente para la posprueba. Mantener el número
-   de campos y la dificultad. Alternar el orden entre participantes si procede.
-5. Abrir un formulario nuevo por caso y registrar interrupciones o pausas. Los
-   borradores reanudados pueden incluir tiempo de pausa en la captura automática.
+3. Preparar las ocho ventas ficticias V01 a V08 de la guía del PI. Conservar
+   los mismos participantes, sus cuentas, los datos y el orden en ambas fases.
+4. Antes de iniciar la preprueba, cronometrar tres ventas (CP14) y cotejar con
+   el CSV. Usar un código de jornada exclusivo para esta comprobación.
+5. En cada fase, los cuatro asesores acuerdan una jornada común. En un
+   formulario nuevo por caso, activar la medición y elegir fase, jornada y
+   caso. Anotar interrupciones, reintentos o pausas en la ficha de observación.
 
 MEDICIÓN DEL BENEFICIO (OE4)
-Medir la misma etapa en ambos métodos: captura y entrega de datos completos a
-mesa de control. El sistema no automatiza SISAC. Los 25 minutos por operación
-citados en el documento incluyen tareas de SISAC y no deben compararse con el
-cronómetro de este formulario para afirmar un porcentaje de ahorro.
+Realizar la preprueba con la primera versión web instrumentada y la posprueba
+con la versión final. Registrar el identificador del despliegue en cada fase.
+Cada asesor registra V01 a V08, con un total de 32 ventas por fase. Los
+25 minutos del diagnóstico incluyen tareas de SISAC y se analizan aparte.
 
 Registrar, por participante y caso:
-Código | Método actual / sistema | Inicio | Fin | Minutos | Datos faltantes o
+Código | Preprueba / Posprueba | Inicio | Fin | Minutos | Datos faltantes o
 incorrectos | Correcciones necesarias | Autor identificable | Incidencias
 A1-01  | _______________________ | ______ | ___ | _______ | ________________
 A2-01  | _______________________ | ______ | ___ | _______ | ________________
 A3-01  | _______________________ | ______ | ___ | _______ | ________________
 A4-01  | _______________________ | ______ | ___ | _______ | ________________
-Repetir filas para cada caso y método. Conservar el registro original.
+Desde Reportes, supervisión exporta el Anexo 4 por fase y jornada.
+Conservar el CSV original y completar en una copia los datos del observador.
 
 Tiempo promedio = suma de minutos / casos completados comparables.
 Registros corregidos (%) = casos distintos que necesitaron corrección / casos

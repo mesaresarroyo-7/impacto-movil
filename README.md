@@ -1,4 +1,4 @@
-# Impacto Móvil — versión 1.1.0
+# Impacto Móvil — versión 1.2.0
 
 Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto Móvil. La interfaz usa React, TypeScript y Vite; Supabase proporciona autenticación y persistencia, con permisos por usuario, rol y equipo. El sistema requiere conexión a Internet.
 
@@ -7,6 +7,12 @@ Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto M�
 **Repositorio privado de destino:** https://github.com/mesaresarroyo-7/impacto-movil
 
 Los registros y las cuentas utilizados en la entrega son ficticios. Las credenciales de demostración están en el archivo local `CREDENCIALES.txt`, excluido de Git y del despliegue. Las cuentas de supervisión, control y asesoría permiten comprobar el acceso de cada rol.
+
+## Medición de ventas para el Anexo 4
+
+Cada venta nueva guarda el identificador de la compilación publicada y los segundos transcurridos en el navegador desde la apertura del formulario hasta el envío que se guarda. Supabase registra por separado la hora del primer guardado. Las correcciones conservan ambos valores originales. Las ventas históricas mantienen los datos que se recogieron en su momento.
+
+Para una medición, los cuatro asesores usan el mismo código de jornada y la misma fase. En cada alta activan la opción del Anexo 4 y seleccionan su caso V01–V08. Para las tres ventas de comprobación del cronómetro (CP14), usen una jornada aparte. El supervisor puede consultar y descargar cada jornada desde **Reportes**. La ficha incluye campos para anotar las incidencias observadas. La jornada completa contiene 32 ventas, 16 móviles y 16 fijas.
 
 ## Cambios de la versión 1.1.0
 
@@ -45,6 +51,8 @@ En un proyecto Supabase nuevo, ejecute los archivos SQL en este orden:
 1. `supabase/schema.sql`
 2. `supabase/fixes.sql`
 3. `supabase/review-hardening.sql`
+4. `supabase/measurement.sql`
+5. `supabase/measurement-export.sql`
 
 Después, aprovisione el equipo, catálogo y cuentas que correspondan, y configure las URL de retorno de Auth para el entorno elegido. Los archivos SQL establecen las tablas, restricciones, políticas y funciones; no conceden acceso a las cuentas de demostración de este proyecto en una instalación diferente.
 
