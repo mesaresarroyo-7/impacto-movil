@@ -6,6 +6,18 @@ Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto M�
 
 **Repositorio privado:** https://github.com/mesaresarroyo-7/impacto-movil
 
+## Descargar para Windows
+
+Descargue `Impacto-Movil-Windows-x64.exe` desde [Releases](https://github.com/mesaresarroyo-7/impacto-movil/releases) y ábralo con doble clic. El navegador se abre con la aplicación y la conexión a Supabase ya configurada. Para entrar necesita Internet y una cuenta habilitada. Deje abierta la ventana de Impacto Móvil durante el uso.
+
+Para generar el ejecutable desde el código, prepare Node.js, las dependencias del proyecto, Go y el archivo `.env.local` indicado en la sección de instalación. Ejecute desde la raíz:
+
+```powershell
+./scripts/windows/build.ps1 -PublicAppUrl https://impacto-movil.vercel.app/
+```
+
+El resultado queda en `release/`. La compilación incorpora la URL y la clave publicable de Supabase. Los enlaces de confirmación de cuentas nuevas vuelven al sitio publicado.
+
 Los registros y las cuentas utilizados en la entrega son ficticios. Las credenciales de demostración están en el archivo local `CREDENCIALES.txt`, excluido de Git y del despliegue. Las cuentas de supervisión, control y asesoría permiten comprobar el acceso de cada rol.
 
 ## Medición de ventas para el Anexo 4
