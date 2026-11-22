@@ -1,6 +1,5 @@
 node_modules/
 dist/
-release/
 .env
 .env.local
 .env.*.local
@@ -9,6 +8,7 @@ release/
 CREDENCIALES.txt
 .vercel/
 .env*
+!.env
 !.env.example
 CREDENCIALES*.txt
 backups/

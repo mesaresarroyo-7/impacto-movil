@@ -6,18 +6,6 @@ Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto M�
 
 **Repositorio privado:** https://github.com/mesaresarroyo-7/impacto-movil
 
-## Descargar para Windows
-
-Descargue `Impacto-Movil-Windows-x64.exe` desde [Releases](https://github.com/mesaresarroyo-7/impacto-movil/releases) y ábralo con doble clic. El navegador se abre con la aplicación y la conexión a Supabase ya configurada. Para entrar necesita Internet y una cuenta habilitada. Deje abierta la ventana de Impacto Móvil durante el uso.
-
-Para generar el ejecutable desde el código, prepare Node.js, las dependencias del proyecto, Go y el archivo `.env.local` indicado en la sección de instalación. Ejecute desde la raíz:
-
-```powershell
-./scripts/windows/build.ps1 -PublicAppUrl https://impacto-movil.vercel.app/
-```
-
-El resultado queda en `release/`. La compilación incorpora la URL y la clave publicable de Supabase. Los enlaces de confirmación de cuentas nuevas vuelven al sitio publicado.
-
 Los registros y las cuentas utilizados en la entrega son ficticios. Las credenciales de demostración están en el archivo local `CREDENCIALES.txt`, excluido de Git y del despliegue. Las cuentas de supervisión, control y asesoría permiten comprobar el acceso de cada rol.
 
 ## Medición de ventas para el Anexo 4
@@ -39,16 +27,16 @@ Para una medición, los cuatro asesores usan el mismo código de jornada y la mi
 
 La dirección publicada funciona sin iniciar un servidor en el equipo. Inicie sesión con una cuenta habilitada.
 
-Para ejecutar también el código local:
+Para abrir el proyecto desde GitHub en Windows, use **Code → Download ZIP** y extraiga la carpeta, o clone la rama `main`. Necesita Internet, Node.js 24.15 o posterior de la rama 24 y una cuenta habilitada.
 
-1. Abra esta carpeta y ejecute **INICIAR.cmd**.
+1. Ejecute **INICIAR.cmd** en la carpeta del proyecto. El primer inicio instala las dependencias fijadas en el repositorio.
 2. Espere a que se abra **http://127.0.0.1:5173**.
-3. Inicie sesión con una cuenta habilitada en el proyecto Supabase configurado.
+3. Inicie sesión con una cuenta habilitada en Impacto Móvil. El archivo `.env` del repositorio ya contiene la conexión publicable al Supabase de Impacto Móvil.
 4. Al terminar, ejecute **DETENER.cmd**. Cerrar el navegador no detiene el servidor.
 
 `INICIAR.cmd` inicia Vite en segundo plano y reutiliza una instancia propia. Si otro programa ocupa el puerto 5173, informa el conflicto. `DETENER.cmd` verifica la carpeta, fecha de creación y línea de comandos del proceso antes de detenerlo. Los registros locales están en `.local/server.log` y `.local/server-error.log`.
 
-## Preparar otro equipo o proyecto
+## Preparar una instalación con otro proyecto Supabase
 
 Instale Node.js 24.15 o una versión posterior de la rama 24. Clone el repositorio privado con una cuenta que tenga acceso e instale las dependencias del archivo de bloqueo.
 
@@ -155,7 +143,7 @@ Se realizó una restauración aislada en PostgreSQL local con los permisos conse
 - La interrupción física de Internet durante el envío debe comprobarse en la validación operativa. Las pruebas técnicas de errores y reintentos no sustituyen ese escenario completo.
 - El correo para confirmar cuentas externas requiere configurar SMTP. Las cuentas ficticias utilizadas en las pruebas ya estaban habilitadas.
 
-No publique `.env.local`, `CREDENCIALES.txt`, `.local`, secretos ni respaldos. El repositorio conserva `.env.example` como plantilla sin secretos. `.vercelignore` limita los archivos enviados al alojamiento.
+El repositorio conserva la configuración publicable en `.env` y una plantilla para instalaciones separadas en `.env.example`. Las contraseñas de las cuentas se entregan por separado. Vercel utiliza las variables configuradas en su panel.
 
 ## Despliegue en Vercel
 

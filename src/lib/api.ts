@@ -24,12 +24,7 @@ export async function signIn(email: string, password: string): Promise<Session> 
   if (!data.session) throw new ApiError('No se pudo iniciar la sesión. Inténtalo de nuevo.'); return data.session;
 }
 export async function signUp(email: string, password: string, fullName: string): Promise<void> {
-  configured();
-  const emailRedirectTo = import.meta.env.VITE_IMPACTO_AUTH_REDIRECT_URL || window.location.origin;
-  const { error } = await supabase.auth.signUp({
-    email: email.trim(), password, options: { data: { full_name: fullName.trim() }, emailRedirectTo },
-  });
-  check(error);
+  configured(); const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim() }, emailRedirectTo: window.location.origin } }); check(error);
 }
 export async function signOut(): Promise<void> { const { error } = await supabase.auth.signOut({ scope: 'local' }); check(error); }
 export async function getProfile(): Promise<Profile> {

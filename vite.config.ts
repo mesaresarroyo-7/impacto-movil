@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { randomUUID } from 'node:crypto';
 import manifest from './package.json' with { type: 'json' };
 
-const buildId = process.env.IMPACTO_BUILD_ID || process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL?.split('.')[0]
+const buildId = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL?.split('.')[0]
   || process.env.VERCEL_GIT_COMMIT_SHA || `build-${randomUUID()}`;
 
 export default defineConfig({
