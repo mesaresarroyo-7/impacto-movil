@@ -26,10 +26,10 @@ export async function verifyCloud({ url, key, password, emails, onProgress = () 
   }
   const anon=createClient(url,key,{db:{retry:false},auth:{persistSession:false,autoRefreshToken:false,storageKey:'verify-anon'}});
   await run('Acceso anónimo denegado a ventas',async()=>{
-    const {data,error}=await anon.from('sales').select('id');
+    const {data,error}=await anon.from('ventas').select('id');
     assert.ok(error || data?.length===0); return 'Sin ventas accesibles';
   });
-  const {data:plans,error:planError}=await clients.asesor.client.from('plans').select('*').eq('active',true);
+  const {data:plans,error:planError}=await clients.asesor.client.from('planes').select('*').eq('active',true);
   if(planError)throw planError;
   const plan=plans.find(p=>p.service_type==='movil'); assert.ok(plan);
   const requestId=randomUUID();
@@ -46,15 +46,15 @@ export async function verifyCloud({ url, key, password, emails, onProgress = () 
       const {data,error}=await save(clients.asesor.client,base);if(error)throw error;assert.equal(one(data).id,sale.id);return sale.id;
     });
     await run('Asesor no consulta ventas de otro asesor',async()=>{
-      const {data,error}=await clients.asesor2.client.from('sales').select('id').eq('id',sale.id);assert.ok(error||data.length===0);
+      const {data,error}=await clients.asesor2.client.from('ventas').select('id').eq('id',sale.id);assert.ok(error||data.length===0);
     });
     await run('Precio protegido frente a cambios directos',async()=>{
-      await clients.asesor.client.from('sales').update({monthly_price:1,version:sale.version+1}).eq('id',sale.id);
-      const {data,error}=await clients.asesor.client.from('sales').select('monthly_price').eq('id',sale.id).single(); if(error)throw error; assert.equal(Number(data.monthly_price),Number(plan.monthly_price));
+      await clients.asesor.client.from('ventas').update({monthly_price:1,version:sale.version+1}).eq('id',sale.id);
+      const {data,error}=await clients.asesor.client.from('ventas').select('monthly_price').eq('id',sale.id).single(); if(error)throw error; assert.equal(Number(data.monthly_price),Number(plan.monthly_price));
     });
     await run('Estado protegido frente a actualizaciones directas del asesor',async()=>{
-      await clients.asesor.client.from('sales').update({status:'validada',version:sale.version+1}).eq('id',sale.id);
-      const {data,error}=await clients.asesor.client.from('sales').select('status').eq('id',sale.id).single(); if(error)throw error; assert.equal(data.status,'pendiente');
+      await clients.asesor.client.from('ventas').update({status:'validada',version:sale.version+1}).eq('id',sale.id);
+      const {data,error}=await clients.asesor.client.from('ventas').select('status').eq('id',sale.id).single(); if(error)throw error; assert.equal(data.status,'pendiente');
     });
     await run('Asesor no puede aprobar su venta',async()=>{
       const {error}=await review(clients.asesor.client,sale.id,'validada',null,sale.version);assert.ok(error);return error.message;
@@ -72,32 +72,32 @@ export async function verifyCloud({ url, key, password, emails, onProgress = () 
       const {data,error}=await review(clients.control.client,sale.id,'validada',null,sale.version);if(error)throw error;sale=one(data);assert.equal(sale.status,'validada');assert.equal(sale.reviewed_by,clients.control.user.id);
     });
     await run('Bitácora conserva creación y cambios',async()=>{
-      const {data,error}=await clients.supervisor.client.from('audit_logs').select('*').eq('sale_id',sale.id);if(error)throw error;assert.ok(data.length>=4);return `${data.length} eventos`;
+      const {data,error}=await clients.supervisor.client.from('historial').select('*').eq('sale_id',sale.id);if(error)throw error;assert.ok(data.length>=4);return `${data.length} eventos`;
     });
     await run('Bitácora no permite inserción del cliente',async()=>{
-      const {error}=await clients.asesor.client.from('audit_logs').insert({sale_id:sale.id,actor_id:clients.asesor.user.id,action:'evento_falso',details:{}});assert.ok(error);
+      const {error}=await clients.asesor.client.from('historial').insert({sale_id:sale.id,actor_id:clients.asesor.user.id,action:'evento_falso',details:{}});assert.ok(error);
     });
   }
   await run('Reglas comerciales verificadas en servidor',async()=>{
     const {error}=await save(clients.asesor.client,{...base,document_number:'87654321',decoders:3},null,null,randomUUID());assert.ok(error);return error.message;
   });
   await run('Rol del asesor protegido contra autoasignación',async()=>{
-    const current=await clients.asesor.client.from('profiles').select('version').eq('id',clients.asesor.user.id).single();if(current.error)throw current.error;
-    const {error}=await clients.asesor.client.from('profiles').update({role:'supervisor',version:current.data.version+1}).eq('id',clients.asesor.user.id).eq('version',current.data.version);
-    const {data}=await clients.asesor.client.from('profiles').select('role').eq('id',clients.asesor.user.id).single();assert.equal(data.role,'asesor');return error?.message??'Sin modificación';
+    const current=await clients.asesor.client.from('usuarios').select('version').eq('id',clients.asesor.user.id).single();if(current.error)throw current.error;
+    const {error}=await clients.asesor.client.from('usuarios').update({role:'supervisor',version:current.data.version+1}).eq('id',clients.asesor.user.id).eq('version',current.data.version);
+    const {data}=await clients.asesor.client.from('usuarios').select('role').eq('id',clients.asesor.user.id).single();assert.equal(data.role,'asesor');return error?.message??'Sin modificación';
   });
   await run('Desactivación bloquea también una sesión existente',async()=>{
     try {
-      const {error}=await updateVersioned(clients.supervisor.client,'profiles',clients.asesor2.user.id,{active:false});if(error)throw error;
-      const {data,error:readError}=await clients.asesor2.client.from('sales').select('id');assert.ok(readError||data.length===0);
+      const {error}=await updateVersioned(clients.supervisor.client,'usuarios',clients.asesor2.user.id,{active:false});if(error)throw error;
+      const {data,error:readError}=await clients.asesor2.client.from('ventas').select('id');assert.ok(readError||data.length===0);
       const {error:writeError}=await save(clients.asesor2.client,{...base,document_number:'76543210'},null,null,randomUUID());assert.ok(writeError);
     } finally {
-      const {error}=await updateVersioned(clients.supervisor.client,'profiles',clients.asesor2.user.id,{active:true});if(error)throw error;
+      const {error}=await updateVersioned(clients.supervisor.client,'usuarios',clients.asesor2.user.id,{active:true});if(error)throw error;
     }
   });
   await run('Concurrencia de ocho consultas sin errores',async()=>{
     const times=[]; for(let batch=0;batch<5;batch++) times.push(...await Promise.all(Array.from({length:8},async(_,i)=>{
-      const started=performance.now();const {error}=await clients[i%2?'control':'supervisor'].client.from('sales').select('id').limit(50);if(error)throw error;return Math.round(performance.now()-started);
+      const started=performance.now();const {error}=await clients[i%2?'control':'supervisor'].client.from('ventas').select('id').limit(50);if(error)throw error;return Math.round(performance.now()-started);
     })));
     times.sort((a,b)=>a-b);return {operations:times.length,p95Ms:times[Math.ceil(times.length*.95)-1],maxMs:times.at(-1),under3s:times.filter(t=>t<=3000).length};
   });

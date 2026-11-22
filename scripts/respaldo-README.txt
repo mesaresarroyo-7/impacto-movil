@@ -104,6 +104,10 @@ PRUEBA DE RESTAURACIÓN EN UN ENTORNO AISLADO
    prueba. Si falla, examinar la dependencia y repetir en un destino nuevo.
 7. Confirmar tablas, claves, RLS, funciones e historial; contrastar los datos
    ficticios esperados y probar login/permisos en la instancia compatible.
+   Tras la migración de nombres, las tablas con datos del esquema public son
+   equipos, usuarios, planes, ventas e historial. Una copia anterior conserva
+   los nombres vigentes en su fecha. Para probarla con la interfaz 1.2.1,
+   aplicar en el destino de prueba los pasos de actualización del README.
    Registrar fecha, versión, destino aislado, resultados y responsable. Tener
    un archivo legible no equivale por sí solo a una restauración comprobada.
 8. Retirar las variables de contraseña y los archivos temporales descifrados

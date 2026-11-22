@@ -90,7 +90,23 @@ function Workspace({ userId, identityEpoch, isIdentityCurrent }: WorkspaceProps)
    if(!profile)return;
    let timer:number|undefined;
    function schedule(){window.clearTimeout(timer);timer=window.setTimeout(()=>void refresh(),450);}
-   const channel=supabase.channel(`workspace-${profile.id}`).on('postgres_changes',{event:'*',schema:'public',table:'sales'},schedule).on('postgres_changes',{event:'*',schema:'public',table:'plans'},schedule).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},payload=>{if((payload.new as {id?:string}).id===profile.id)void loadProfile();schedule();}).subscribe();
+   // Un mismo canal sigue las tablas publicadas durante el cambio de nombre.
+   const channel = supabase.channel(`workspace-${profile.id}`)
+     .on('postgres_changes', { event: '*', schema: 'public' }, payload => {
+       switch (payload.table) {
+         case 'usuarios':
+         case 'profiles':
+           if ((payload.new as { id?: string }).id === profile.id) void loadProfile();
+           schedule();
+           break;
+         case 'ventas':
+         case 'sales':
+         case 'planes':
+         case 'plans':
+           schedule();
+           break;
+       }
+     }).subscribe();
    return()=>{window.clearTimeout(timer);void supabase.removeChannel(channel);};
  },[profile,refresh,loadProfile]);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),5500);return()=>window.clearTimeout(timer);},[toast]);

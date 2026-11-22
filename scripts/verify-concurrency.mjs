@@ -42,14 +42,14 @@ export async function verifyConcurrency({ url, key, password, emails, onProgress
       const login = await client.auth.signInWithPassword({ email: spec.email, password });
       checked(login, 'Inicio de sesión');
       assert.ok(login.data.session && login.data.user, 'No se obtuvo una sesión');
-      const profile = checked(await client.from('profiles').select('id,role,active,team_id').eq('id', login.data.user.id).single(), 'Perfil de prueba');
+      const profile = checked(await client.from('usuarios').select('id,role,active,team_id').eq('id', login.data.user.id).single(), 'Perfil de prueba');
       assert.equal(profile.role, spec.role, 'La cuenta no tiene el rol de la muestra');
       assert.equal(profile.active, true, 'La cuenta está inactiva');
       participants.push({ ...spec, client, profile });
     }
     assert.equal(new Set(participants.map(item => item.profile.id)).size, 8, 'Las sesiones no corresponden a ocho usuarios');
     assert.equal(new Set(participants.map(item => item.profile.team_id)).size, 1, 'Las cuentas deben pertenecer al mismo equipo');
-    const plans = checked(await participants[0].client.from('plans').select('*').eq('active', true).eq('service_type', 'movil'), 'Catálogo');
+    const plans = checked(await participants[0].client.from('planes').select('*').eq('active', true).eq('service_type', 'movil'), 'Catálogo');
     const plan = plans[0];
     assert.ok(plan, 'Se necesita un plan móvil activo');
     const created = [];
@@ -80,7 +80,7 @@ export async function verifyConcurrency({ url, key, password, emails, onProgress
               created.push(sale.id);
               record.saleId = sale.id;
             } else {
-              const rows = checked(await participant.client.from('sales').select('id,status').order('created_at', { ascending: false }).limit(50), 'Consulta');
+              const rows = checked(await participant.client.from('ventas').select('id,status').order('created_at', { ascending: false }).limit(50), 'Consulta');
               assert.ok(Array.isArray(rows), 'La consulta no devolvió registros');
               record.rows = rows.length;
             }
@@ -99,7 +99,7 @@ export async function verifyConcurrency({ url, key, password, emails, onProgress
     }
     operations.sort((a, b) => a.group - b.group || a.participant - b.participant);
     const uniqueCreated = new Set(created);
-    const count = await participants[4].client.from('sales').select('id', { count: 'exact' }).in('id', created);
+    const count = await participants[4].client.from('ventas').select('id', { count: 'exact' }).in('id', created);
     checked(count, 'Verificación posterior de persistencia');
     const allSucceeded = operations.length === 40 && operations.every(item => item.succeeded);
     const within = operations.filter(item => item.withinThreshold).length;

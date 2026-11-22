@@ -58,12 +58,12 @@ export async function verifyReview({ url, key, password, emails, onProgress = ()
     await login('asesor2', emails.asesor2);
     await login('lossy', emails.asesor, lossyFetch);
     const supervisor = clients.supervisor.client;
-    const target = checked(await supervisor.from('profiles').select('*').eq('id', clients.asesor2.user.id).single(), 'Asesor objetivo');
+    const target = checked(await supervisor.from('usuarios').select('*').eq('id', clients.asesor2.user.id).single(), 'Asesor objetivo');
     assert.ok(Number.isInteger(target.version), 'Falta aplicar la migración de versiones de perfiles');
     assert.equal(target.role, 'asesor', 'El objetivo de pruebas debe ser un asesor');
     assert.equal(target.active, true, 'El asesor objetivo debe estar activo al iniciar');
     await run('Perfil: desactivación con versión vigente', async () => {
-      const changed = checked(await supervisor.from('profiles').update({ active: false, version: target.version + 1 }).eq('id', target.id).eq('version', target.version).select('*').single(), 'Desactivación');
+      const changed = checked(await supervisor.from('usuarios').update({ active: false, version: target.version + 1 }).eq('id', target.id).eq('version', target.version).select('*').single(), 'Desactivación');
       restoreUser = { id: target.id, active: target.active, expectedVersion: changed.version };
       assert.equal(changed.active, false);
       assert.equal(changed.version, target.version + 1);
@@ -71,73 +71,73 @@ export async function verifyReview({ url, key, password, emails, onProgress = ()
     });
     await run('Perfil: formulario antiguo no reactiva una cuenta deshabilitada', async () => {
       assert.ok(restoreUser, 'No se obtuvo la versión de desactivación');
-      const stale = await supervisor.from('profiles').update({ full_name: target.full_name, role: target.role, active: true, version: target.version + 1 }).eq('id', target.id).eq('version', target.version).select('*').maybeSingle();
+      const stale = await supervisor.from('usuarios').update({ full_name: target.full_name, role: target.role, active: true, version: target.version + 1 }).eq('id', target.id).eq('version', target.version).select('*').maybeSingle();
       checked(stale, 'Actualización antigua con filtro de versión');
       assert.equal(stale.data, null, 'El formulario antiguo sobrescribió la desactivación');
-      const current = checked(await supervisor.from('profiles').select('active,version').eq('id', target.id).single(), 'Estado tras conflicto');
+      const current = checked(await supervisor.from('usuarios').select('active,version').eq('id', target.id).single(), 'Estado tras conflicto');
       assert.equal(current.active, false);
       assert.equal(current.version, target.version + 1);
       return 'Conflicto sin sobrescritura ni reactivación';
     });
     await run('Perfil: trigger rechaza versión antigua incluso sin filtro CAS', async () => {
       assert.ok(restoreUser, 'No se desactivó la cuenta de prueba');
-      const stale = await supervisor.from('profiles').update({ active: true, version: target.version + 1 }).eq('id', target.id);
+      const stale = await supervisor.from('usuarios').update({ active: true, version: target.version + 1 }).eq('id', target.id);
       assert.equal(stale.error?.code, 'PT409', 'El servidor no rechazó el incremento obsoleto');
-      const current = checked(await supervisor.from('profiles').select('active,version').eq('id', target.id).single(), 'Estado protegido');
+      const current = checked(await supervisor.from('usuarios').select('active,version').eq('id', target.id).single(), 'Estado protegido');
       assert.equal(current.active, false);
       assert.equal(current.version, target.version + 1);
       return { code: stale.error.code };
     });
     // Restaurar pronto para no mantener deshabilitada una cuenta durante otras pruebas.
     if (restoreUser) {
-      checked(await supervisor.from('profiles').update({ active: restoreUser.active, version: restoreUser.expectedVersion + 1 }).eq('id', restoreUser.id).eq('version', restoreUser.expectedVersion).select('id,active').single(), 'Restauración del asesor');
+      checked(await supervisor.from('usuarios').update({ active: restoreUser.active, version: restoreUser.expectedVersion + 1 }).eq('id', restoreUser.id).eq('version', restoreUser.expectedVersion).select('id,active').single(), 'Restauración del asesor');
       restoreUser = null;
     }
-    const originalPlan = checked(await supervisor.from('plans').insert({ name: `Prueba concurrencia administrativa ${runId.slice(0, 8)} · inactivo`, service_type: 'movil', monthly_price: 12.30, technology: null, includes_tv: false, active: false }).select('*').single(), 'Plan ficticio inactivo');
+    const originalPlan = checked(await supervisor.from('planes').insert({ name: `Prueba concurrencia administrativa ${runId.slice(0, 8)} · inactivo`, service_type: 'movil', monthly_price: 12.30, technology: null, includes_tv: false, active: false }).select('*').single(), 'Plan ficticio inactivo');
     report.inactiveTestPlanId = originalPlan.id;
     await run('Catálogo: actualización con versión vigente', async () => {
-      const changed = checked(await supervisor.from('plans').update({ monthly_price: 13.30, version: originalPlan.version + 1 }).eq('id', originalPlan.id).eq('version', originalPlan.version).select('*').single(), 'Actualización del plan');
+      const changed = checked(await supervisor.from('planes').update({ monthly_price: 13.30, version: originalPlan.version + 1 }).eq('id', originalPlan.id).eq('version', originalPlan.version).select('*').single(), 'Actualización del plan');
       assert.equal(Number(changed.monthly_price), 13.30);
       assert.equal(changed.version, originalPlan.version + 1);
       return { versionAdvanced: true };
     });
     await run('Catálogo: dos formularios antiguos no sobrescriben precio vigente', async () => {
-      const staleCas = await supervisor.from('plans').update({ monthly_price: 9.90, version: originalPlan.version + 1 }).eq('id', originalPlan.id).eq('version', originalPlan.version).select('*').maybeSingle();
+      const staleCas = await supervisor.from('planes').update({ monthly_price: 9.90, version: originalPlan.version + 1 }).eq('id', originalPlan.id).eq('version', originalPlan.version).select('*').maybeSingle();
       checked(staleCas, 'Versión antigua con filtro');
       assert.equal(staleCas.data, null);
-      const staleDirect = await supervisor.from('plans').update({ monthly_price: 9.90, version: originalPlan.version + 1 }).eq('id', originalPlan.id);
+      const staleDirect = await supervisor.from('planes').update({ monthly_price: 9.90, version: originalPlan.version + 1 }).eq('id', originalPlan.id);
       assert.equal(staleDirect.error?.code, 'PT409');
-      const current = checked(await supervisor.from('plans').select('monthly_price,version').eq('id', originalPlan.id).single(), 'Precio protegido');
+      const current = checked(await supervisor.from('planes').select('monthly_price,version').eq('id', originalPlan.id).single(), 'Precio protegido');
       assert.equal(Number(current.monthly_price), 13.30);
       assert.equal(current.version, originalPlan.version + 1);
       return 'CAS y trigger rechazaron el precio obsoleto';
     });
     await run('Catálogo: dos escrituras simultáneas admiten exactamente una versión', async () => {
-      const current = checked(await supervisor.from('plans').select('version').eq('id', originalPlan.id).single(), 'Versión actual');
+      const current = checked(await supervisor.from('planes').select('version').eq('id', originalPlan.id).single(), 'Versión actual');
       let release;
       const gate = new Promise(resolve => { release = resolve; });
       const tasks = [14.10, 14.20].map(monthly_price => (async () => {
         await gate;
-        return supervisor.from('plans').update({ monthly_price, version: current.version + 1 }).eq('id', originalPlan.id).eq('version', current.version).select('*').maybeSingle();
+        return supervisor.from('planes').update({ monthly_price, version: current.version + 1 }).eq('id', originalPlan.id).eq('version', current.version).select('*').maybeSingle();
       })());
       release();
       const responses = await Promise.all(tasks);
       responses.forEach(response => checked(response, 'Escritura simultánea'));
       const accepted = responses.filter(response => response.data !== null);
       assert.equal(accepted.length, 1, 'Se esperaba exactamente un guardado y un conflicto');
-      const after = checked(await supervisor.from('plans').select('version,monthly_price').eq('id', originalPlan.id).single(), 'Comprobación de ganador');
+      const after = checked(await supervisor.from('planes').select('version,monthly_price').eq('id', originalPlan.id).single(), 'Comprobación de ganador');
       assert.equal(after.version, current.version + 1);
       assert.equal(Number(after.monthly_price), Number(accepted[0].data.monthly_price));
       return { accepted: 1, conflicts: 1, versionAdvanced: true };
     });
     await run('Administración: clientes antiguos sin versión son rechazados', async () => {
-      const planAttempt = await supervisor.from('plans').update({ monthly_price: 99.99 }).eq('id', originalPlan.id);
-      const profileAttempt = await supervisor.from('profiles').update({ full_name: target.full_name }).eq('id', target.id);
+      const planAttempt = await supervisor.from('planes').update({ monthly_price: 99.99 }).eq('id', originalPlan.id);
+      const profileAttempt = await supervisor.from('usuarios').update({ full_name: target.full_name }).eq('id', target.id);
       assert.equal(planAttempt.error?.code, 'PT409');
       assert.equal(profileAttempt.error?.code, 'PT409');
       return 'No se permiten actualizaciones sin incremento explícito';
     });
-    const plans = checked(await clients.asesor.client.from('plans').select('*').eq('active', true).eq('service_type', 'movil'), 'Plan de ventas');
+    const plans = checked(await clients.asesor.client.from('planes').select('*').eq('active', true).eq('service_type', 'movil'), 'Plan de ventas');
     assert.ok(plans[0], 'Falta un plan móvil activo');
     const payload = () => ({ client_name: `Regresión de red ${runId.slice(0, 8)} · demo`, document_type: 'DNI', document_number: String(randomInt(10000000, 100000000)), phone: '999111222', address: null, district: null, service_type: 'movil', operation_type: 'linea_nueva', plan_id: plans[0].id, decoders: 0, repeaters: 0, duplicate_confirmed: false, capture_started_at: new Date().toISOString() });
     await run('Respuesta perdida después del guardado: reintento recupera una única venta', async () => {
@@ -150,7 +150,7 @@ export async function verifyReview({ url, key, password, emails, onProgress = ()
       assert.ok(first.error, 'El cliente debió recibir un error de red');
       const retried = one(checked(await save(clients.asesor.client, input, requestId), 'Reintento'));
       assert.equal(retried.id, lost.committedId);
-      const persisted = await supervisor.from('sales').select('id', { count: 'exact' }).eq('advisor_id', clients.asesor.user.id).eq('request_id', requestId);
+      const persisted = await supervisor.from('ventas').select('id', { count: 'exact' }).eq('advisor_id', clients.asesor.user.id).eq('request_id', requestId);
       checked(persisted, 'Conteo de solicitud');
       assert.equal(persisted.count, 1);
       report.lostResponseSaleId = retried.id;
@@ -167,10 +167,10 @@ export async function verifyReview({ url, key, password, emails, onProgress = ()
       const rows = responses.map(response => one(checked(response, 'Reintento simultáneo')));
       assert.ok(rows[0]?.id);
       assert.equal(rows[0].id, rows[1].id);
-      const persisted = await supervisor.from('sales').select('id', { count: 'exact' }).eq('advisor_id', clients.asesor.user.id).eq('request_id', requestId);
+      const persisted = await supervisor.from('ventas').select('id', { count: 'exact' }).eq('advisor_id', clients.asesor.user.id).eq('request_id', requestId);
       checked(persisted, 'Conteo de reintentos');
       assert.equal(persisted.count, 1);
-      const audit = await supervisor.from('audit_logs').select('id', { count: 'exact' }).eq('sale_id', rows[0].id).eq('action', 'venta_creada');
+      const audit = await supervisor.from('historial').select('id', { count: 'exact' }).eq('sale_id', rows[0].id).eq('action', 'venta_creada');
       checked(audit, 'Conteo de auditoría');
       assert.equal(audit.count, 1);
       report.concurrentRetrySaleId = rows[0].id;
@@ -181,7 +181,7 @@ export async function verifyReview({ url, key, password, emails, onProgress = ()
   } finally {
     if (restoreUser && clients.supervisor) {
       try {
-        checked(await clients.supervisor.client.from('profiles').update({ active: restoreUser.active, version: restoreUser.expectedVersion + 1 }).eq('id', restoreUser.id).eq('version', restoreUser.expectedVersion).select('id').single(), 'Restauración final del asesor');
+        checked(await clients.supervisor.client.from('usuarios').update({ active: restoreUser.active, version: restoreUser.expectedVersion + 1 }).eq('id', restoreUser.id).eq('version', restoreUser.expectedVersion).select('id').single(), 'Restauración final del asesor');
         restoreUser = null;
       } catch (error) { results.push({ name: 'Restauración final del asesor', passed: false, detail: error.message }); }
     }

@@ -1,4 +1,4 @@
-# Impacto Móvil — versión 1.2.0
+# Impacto Móvil — versión 1.2.1
 
 Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto Móvil. La interfaz usa React, TypeScript y Vite; Supabase proporciona autenticación y persistencia, con permisos por usuario, rol y equipo. El sistema requiere conexión a Internet.
 
@@ -53,8 +53,14 @@ En un proyecto Supabase nuevo, ejecute los archivos SQL en este orden:
 3. `supabase/review-hardening.sql`
 4. `supabase/measurement.sql`
 5. `supabase/measurement-export.sql`
+6. `supabase/nombres-es-preparacion.sql`
+7. `supabase/nombres-es.sql`
 
 Después, aprovisione el equipo, catálogo y cuentas que correspondan, y configure las URL de retorno de Auth para el entorno elegido. Los archivos SQL establecen las tablas, restricciones, políticas y funciones; no conceden acceso a las cuentas de demostración de este proyecto en una instalación diferente.
+
+Las cinco tablas de la aplicación son `public.equipos`, `public.usuarios`, `public.planes`, `public.ventas` y `public.historial`. Cada cuenta de Supabase Auth tiene su perfil comercial en `public.usuarios`. La aplicación sigue usando las funciones `save_sale`, `review_sale` y `export_measurement_run`.
+
+Para actualizar una instalación de la versión 1.2.0, aplique el paso 6, publique la interfaz 1.2.1 y después aplique el paso 7. La interfaz consulta los nombres en español desde el paso 6 y reconoce los eventos de las tablas físicas en ambos idiomas. Tras el paso 7, las vistas con los nombres anteriores mantienen el acceso por REST. Las pestañas de una versión anterior deben recargarse para recibir los cambios en tiempo real, porque las vistas no emiten eventos de PostgreSQL.
 
 ```powershell
 npm run dev
@@ -101,7 +107,7 @@ Se realizó una restauración aislada en PostgreSQL local con los permisos conse
 
 No publique `.env.local`, `CREDENCIALES.txt`, `.local`, secretos ni respaldos. El repositorio conserva `.env.example` como plantilla sin secretos. `.vercelignore` limita los archivos enviados al alojamiento.
 
-## Despliegue verificado
+## Despliegue verificado de la versión 1.2.0
 
 Versión **1.2.0**, despliegue de producción `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z`, estado **READY**, en https://impacto-movil.vercel.app. La cuenta autorizada del equipo Safari publicó directamente el código del commit `5d900be` con Vercel CLI. El dominio público sirve el formulario con cronómetro y la exportación del Anexo 4.
 

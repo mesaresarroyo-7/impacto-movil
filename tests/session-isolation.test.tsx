@@ -16,7 +16,7 @@ vi.mock('../src/lib/api', () => ({ api: {
 } }));
 vi.mock('../src/lib/supabase', () => ({ supabase: {
   channel: () => {
-    const value = { active: true, callbacks: {} as Record<string, (payload?: unknown) => void>, on: (_type: string, filter: { table: string }, callback: (payload?: unknown) => void) => { value.callbacks[filter.table] = callback; return value; }, subscribe: () => value };
+    const value = { active: true, callbacks: {} as Record<string, (payload?: unknown) => void>, on: (_type: string, filter: { table?: string }, callback: (payload?: unknown) => void) => { value.callbacks[filter.table ?? '*'] = callback; return value; }, subscribe: () => value };
     harness.channels.push(value); return value;
   },
   removeChannel: (channel: { active: boolean }) => { channel.active = false; },
@@ -34,7 +34,13 @@ function changeUser(user: Profile | null) {
   harness.listener?.(user ? 'SIGNED_IN' : 'SIGNED_OUT', user ? session(user) : null);
 }
 async function openApp() { render(<App/>); await screen.findByText('Cliente privado A'); }
-function realtime() { harness.channels.filter(channel => channel.active).forEach(channel => channel.callbacks.sales?.()); }
+function realtime(table: string) {
+  const payload = { table, new: {} };
+  harness.channels.filter(channel => channel.active).forEach(({ callbacks }) => {
+    callbacks[table]?.(payload);
+    callbacks['*']?.(payload);
+  });
+}
 beforeEach(() => {
   vi.resetAllMocks(); harness.user = supervisor; harness.channels = []; harness.listener = undefined;
   harness.getSession.mockImplementation(async () => harness.user ? session(harness.user) : null);
@@ -79,10 +85,10 @@ describe('Aislamiento del espacio autenticado', () => {
   });
   it('refresca el detalle abierto desde tiempo real y conserva el formulario que ya se está editando', async () => {
     await openApp(); fireEvent.click(screen.getByText('Abrir detalle de prueba')); await screen.findByTestId('detail');
-    harness.listSales.mockResolvedValue([sale({ version: 2, client_name: 'Datos actualizados' })]); act(realtime);
+    harness.listSales.mockResolvedValue([sale({ version: 2, client_name: 'Datos actualizados' })]); act(() => realtime('sales'));
     await waitFor(() => expect(screen.getByTestId('detail').textContent).toContain('Datos actualizados versión 2'));
     fireEvent.click(screen.getByText('Editar detalle de prueba')); await screen.findByTestId('form');
-    harness.listSales.mockResolvedValue([sale({ version: 3, client_name: 'Cambio de otra persona' })]); act(realtime);
+    harness.listSales.mockResolvedValue([sale({ version: 3, client_name: 'Cambio de otra persona' })]); act(() => realtime('ventas'));
     await screen.findByText('Cambio de otra persona');
     expect(screen.getByTestId('form').textContent).toContain('Datos actualizados versión 2');
   });

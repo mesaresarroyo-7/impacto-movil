@@ -106,7 +106,7 @@ La comparación de datos, RLS y las tres comprobaciones de permisos aprobadas se
 
 ## Reproducción y entrega
 
-Para un proyecto Supabase nuevo, ejecutar `supabase/schema.sql`, después `supabase/fixes.sql` y finalmente `supabase/review-hardening.sql`. Configurar las cuentas, equipo, catálogo y URL de Auth de esa instalación. El frontend requiere `.env.local` con URL y clave publicable; las credenciales administrativas quedan fuera del código.
+Para un proyecto Supabase nuevo, seguir el orden de los archivos SQL de la sección «Preparar otro equipo o proyecto» del README. Configurar las cuentas, equipo, catálogo y URL de Auth de esa instalación. El frontend requiere `.env.local` con URL y clave publicable; las credenciales administrativas quedan fuera del código.
 
 El código y sus instrucciones fueron enviados al repositorio privado https://github.com/mesaresarroyo-7/impacto-movil, rama main. El commit de la entrega de código es bddcc70baae406ab170fc294fc5a3b2ea4776367; la referencia remota coincidió con el commit local. Se incluyeron 51 archivos y se verificó la exclusión de credenciales, variables locales, respaldos y datos de .local.
 
