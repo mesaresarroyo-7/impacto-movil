@@ -4,7 +4,7 @@ Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto M�
 
 **Aplicación publicada:** https://impacto-movil.vercel.app
 
-**Repositorio privado de destino:** https://github.com/mesaresarroyo-7/impacto-movil
+**Repositorio privado:** https://github.com/mesaresarroyo-7/impacto-movil
 
 Los registros y las cuentas utilizados en la entrega son ficticios. Las credenciales de demostración están en el archivo local `CREDENCIALES.txt`, excluido de Git y del despliegue. Las cuentas de supervisión, control y asesoría permiten comprobar el acceso de cada rol.
 
@@ -31,20 +31,22 @@ Para ejecutar también el código local:
 
 1. Abra esta carpeta y ejecute **INICIAR.cmd**.
 2. Espere a que se abra **http://127.0.0.1:5173**.
-3. Inicie sesión con una cuenta de `CREDENCIALES.txt`.
+3. Inicie sesión con una cuenta habilitada en el proyecto Supabase configurado.
 4. Al terminar, ejecute **DETENER.cmd**. Cerrar el navegador no detiene el servidor.
 
 `INICIAR.cmd` inicia Vite en segundo plano y reutiliza una instancia propia. Si otro programa ocupa el puerto 5173, informa el conflicto. `DETENER.cmd` verifica la carpeta, fecha de creación y línea de comandos del proceso antes de detenerlo. Los registros locales están en `.local/server.log` y `.local/server-error.log`.
 
 ## Preparar otro equipo o proyecto
 
-Instale Node.js compatible con las versiones fijadas y, desde esta carpeta, ejecute:
+Instale Node.js 24.15 o una versión posterior de la rama 24. Clone el repositorio privado con una cuenta que tenga acceso e instale las dependencias del archivo de bloqueo.
 
-```powershell
+```sh
+git clone https://github.com/mesaresarroyo-7/impacto-movil.git
+cd impacto-movil
 npm ci
 ```
 
-Copie `.env.example` como `.env.local` y configure `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. La clave publicable permite que el navegador use las políticas del backend; no sustituye la creación de tablas, roles de aplicación ni usuarios. No incorpore al frontend contraseñas PostgreSQL, claves `service_role` o secretos administrativos.
+Copie `.env.example` como `.env.local` y configure `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con la URL y la clave publicable del mismo proyecto Supabase. Use un proyecto propio para una instalación de prueba.
 
 En un proyecto Supabase nuevo, ejecute los archivos SQL en este orden:
 
@@ -56,11 +58,31 @@ En un proyecto Supabase nuevo, ejecute los archivos SQL en este orden:
 6. `supabase/nombres-es-preparacion.sql`
 7. `supabase/nombres-es.sql`
 
-Después, aprovisione el equipo, catálogo y cuentas que correspondan, y configure las URL de retorno de Auth para el entorno elegido. Los archivos SQL establecen las tablas, restricciones, políticas y funciones; no conceden acceso a las cuentas de demostración de este proyecto en una instalación diferente.
+El esquema crea un equipo y seis planes de ejemplo. En Supabase, habilite el acceso por correo y contraseña, compruebe que la Data API exponga el esquema `public` y configure las URL de retorno de Auth para la aplicación local y, si corresponde, el dominio publicado. [Guía de URL de retorno de Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
+
+### Habilitar la primera cuenta de supervisor
+
+1. Después de ejecutar los siete archivos SQL, cree y confirme una cuenta de correo y contraseña en **Authentication → Users** del proyecto nuevo. El disparador de Auth crea su perfil comercial inactivo en `public.usuarios`.
+2. Copie el UUID de esa cuenta. En **SQL Editor**, con el rol administrativo `postgres`, sustituya el UUID de ejemplo y ejecute esta consulta. Debe devolver una fila con el rol `supervisor` y `active = true`.
+
+   ```sql
+   update public.usuarios as usuario
+   set role = 'supervisor', active = true
+   where usuario.id = '00000000-0000-0000-0000-000000000000'::uuid
+     and not exists (
+       select 1 from public.usuarios as supervisor
+       where supervisor.team_id = usuario.team_id
+         and supervisor.role = 'supervisor'
+         and supervisor.active
+     )
+   returning usuario.id, usuario.role, usuario.active;
+   ```
+
+3. Inicie la aplicación y entre con esa cuenta. Cree las demás cuentas en Auth y actívelas desde **Equipo y accesos** con el rol de asesor, control o supervisor. Desde **Catálogo de planes** puede ajustar los seis planes de ejemplo.
+
+### Iniciar la aplicación
 
 Las cinco tablas de la aplicación son `public.equipos`, `public.usuarios`, `public.planes`, `public.ventas` y `public.historial`. Cada cuenta de Supabase Auth tiene su perfil comercial en `public.usuarios`. La aplicación sigue usando las funciones `save_sale`, `review_sale` y `export_measurement_run`.
-
-Para actualizar una instalación de la versión 1.2.0, aplique el paso 6, publique la interfaz 1.2.1 y después aplique el paso 7. La interfaz consulta los nombres en español desde el paso 6 y reconoce los eventos de las tablas físicas en ambos idiomas. Tras el paso 7, las vistas con los nombres anteriores mantienen el acceso por REST. Las pestañas de una versión anterior deben recargarse para recibir los cambios en tiempo real, porque las vistas no emiten eventos de PostgreSQL.
 
 ```powershell
 npm run dev
@@ -69,6 +91,10 @@ npm run build
 ```
 
 `dev` inicia Vite en `127.0.0.1:5173`. `check` comprueba TypeScript y `build` genera `dist/`. `vercel.json` define el build, la salida y las reglas de la aplicación publicada.
+
+### Actualizar desde la versión 1.2.0
+
+Aplique el paso 6 de la lista de archivos SQL, publique la interfaz 1.2.1 y después aplique el paso 7. La interfaz consulta los nombres en español desde el paso 6 y reconoce los eventos de las tablas físicas en ambos idiomas. Tras el paso 7, las vistas con los nombres anteriores mantienen el acceso por REST. Recargue las pestañas de la versión anterior para recibir los cambios en tiempo real.
 
 ## Pruebas técnicas
 
@@ -84,7 +110,19 @@ npm run test:revision
 npm run test:concurrencia
 ```
 
-`npm test` ejecuta pruebas locales con servicios simulados y pruebas unitarias. Los otros comandos usan las cuentas ficticias del proyecto Supabase: crean registros de prueba, añaden auditoría y algunos cambian temporalmente datos administrativos para después restaurarlos. Ejecútelos exclusivamente en el entorno de demostración previsto. Los scripts de revisión y concurrencia requieren las cuentas indicadas en su configuración local.
+`npm test` ejecuta pruebas unitarias y de interfaz con servicios simulados. Los otros comandos se conectan a Supabase y crean registros de prueba. Ejecútelos en un proyecto de demostración. Para reproducirlos en un proyecto nuevo, cree y habilite estos usuarios con una contraseña de prueba común elegida para ese entorno. Todos usan el dominio `impactomovil.test`.
+
+| Rol | Parte antes de `@` |
+| --- | --- |
+| Supervisor | `supervisor` |
+| Asesor | `asesor`, `asesor2`, `asesor3`, `asesor4` |
+| Control | `control`, `control2`, `control3`, `control4` |
+
+Guarde la contraseña elegida en el archivo local `CREDENCIALES.txt`, con el siguiente formato. El archivo está excluido de Git.
+
+```text
+Contrasena de las cuatro cuentas: tu_contrasena_de_prueba
+```
 
 `VERIFICACION.md` detalla los resultados y sus límites. La evidencia de las comprobaciones de nube se conserva en `.local/verificacion-*.json`, excluida del repositorio.
 
@@ -107,9 +145,13 @@ Se realizó una restauración aislada en PostgreSQL local con los permisos conse
 
 No publique `.env.local`, `CREDENCIALES.txt`, `.local`, secretos ni respaldos. El repositorio conserva `.env.example` como plantilla sin secretos. `.vercelignore` limita los archivos enviados al alojamiento.
 
-## Despliegue verificado de la versión 1.2.0
+## Despliegue en Vercel
 
-Versión **1.2.0**, despliegue de producción `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z`, estado **READY**, en https://impacto-movil.vercel.app. La cuenta autorizada del equipo Safari publicó directamente el código del commit `5d900be` con Vercel CLI. El dominio público sirve el formulario con cronómetro y la exportación del Anexo 4.
+Para publicar otra instalación, importe el repositorio, seleccione Vite y configure las dos variables publicables del proyecto Supabase en Vercel. La configuración versionada define el comando de compilación y la carpeta `dist`. Registre el dominio resultante en las URL de retorno de Auth.
+
+El sitio principal ejecuta la versión **1.2.1** del commit `247af31`, en el despliegue `dpl_Vbbv5xrbdSpqr8KZJsCqf5nS4EVB`.
+
+La versión anterior **1.2.0**, commit `5d900be` y despliegue `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z`, introdujo el cronómetro y la exportación del Anexo 4.
 
 La verificación de la versión 1.1.0 incluyó en el navegador el cambio de cuenta entre pestañas, el acceso del asesor a su propia cartera y la carga del reporte. Supabase tiene configuradas las URL de retorno de la aplicación. `.vercel/project.json` registra la vinculación local sin tokens.
 
