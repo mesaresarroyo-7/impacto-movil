@@ -2,7 +2,7 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { cursorFilter, readCursorPages } from './pagination';
 import { nextVersion } from './concurrency';
-import type { AuditEvent, Plan, PlanInput, Profile, Sale, SaleFilters, SaleInput, SaleStatus, UserChanges } from './types';
+import type { AuditEvent, ClientDniMatch, Plan, PlanInput, Profile, Sale, SaleFilters, SaleInput, SaleStatus, UserChanges } from './types';
 export class ApiError extends Error {
   code?: string;
   constructor(message: string, code?: string) { super(message); this.name = 'ApiError'; this.code = code; }
@@ -54,6 +54,29 @@ export async function listAudit(saleId?: string): Promise<AuditEvent[]> {
   });
 }
 export const getSaleHistory = (saleId: string) => listAudit(saleId);
+export async function consultarClienteDni(dni: string, signal: AbortSignal): Promise<ClientDniMatch | null> {
+  configured();
+  const { data, error } = await supabase.functions.invoke<unknown>('consulta-dni', {
+    body: { dni },
+    signal,
+    timeout: 7000,
+  });
+  if (error || typeof data !== 'object' || !data || !('encontrado' in data)) {
+    throw new ApiError('No se pudo consultar el DNI.');
+  }
+  if (data.encontrado === false) return null;
+  const { nombre_completo, telefono, origen } = data as Partial<ClientDniMatch>;
+  if (data.encontrado !== true || typeof nombre_completo !== 'string' ||
+      nombre_completo.trim().length < 3 || nombre_completo.length > 120 ||
+      (origen !== 'cache' && origen !== 'reniec_demo' && origen !== 'reniec')) {
+    throw new ApiError('No se pudo consultar el DNI.');
+  }
+  return {
+    nombre_completo: nombre_completo.trim(),
+    telefono: typeof telefono === 'string' && /^9\d{8}$/.test(telefono) ? telefono : null,
+    origen,
+  };
+}
 export async function saveSale(input: SaleInput, id?: string, expectedVersion?: number, requestId?: string): Promise<Sale> {
   const { data, error } = await supabase.rpc('save_sale', { p_payload: input, p_sale_id: id || null, p_expected_version: expectedVersion ?? null, p_request_id: requestId || crypto.randomUUID() }); check(error); return (Array.isArray(data) ? data[0] : data) as Sale;
 }
@@ -73,4 +96,4 @@ export async function updateUser(id: string, changes: UserChanges, expectedVersi
   const { data, error } = await supabase.from('usuarios').update({ ...changes, version: nextVersion(expectedVersion) }).eq('id', id).eq('version', expectedVersion).select('*').maybeSingle(); check(error);
   if (!data) throw conflict(); return data as Profile;
 }
-export const api = { getSession, onAuthStateChange, signIn, signUp, signOut, getProfile, listSales, getSaleHistory, listPlans, listUsers, getPlan, getUser, listAudit, saveSale, reviewSale, savePlan, updateUser };
+export const api = { getSession, onAuthStateChange, signIn, signUp, signOut, getProfile, listSales, getSaleHistory, listPlans, listUsers, getPlan, getUser, listAudit, consultarClienteDni, saveSale, reviewSale, savePlan, updateUser };

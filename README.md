@@ -1,4 +1,4 @@
-# Impacto Móvil — versión 1.2.1
+# Impacto Móvil 1.3.0
 
 Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto Móvil. La interfaz usa React, TypeScript y Vite; Supabase proporciona autenticación y persistencia, con permisos por usuario, rol y equipo. El sistema requiere conexión a Internet.
 
@@ -13,6 +13,24 @@ Los registros y las cuentas utilizados en la entrega son ficticios. Las credenci
 Cada venta nueva guarda el identificador de la compilación publicada y los segundos transcurridos en el navegador desde la apertura del formulario hasta el envío que se guarda. Supabase registra por separado la hora del primer guardado. Las correcciones conservan ambos valores originales. Las ventas históricas mantienen los datos que se recogieron en su momento.
 
 Para una medición, los cuatro asesores usan el mismo código de jornada y la misma fase. En cada alta activan la opción del Anexo 4 y seleccionan su caso V01–V08. Para las tres ventas de comprobación del cronómetro (CP14), usen una jornada aparte. El supervisor puede consultar y descargar cada jornada desde **Reportes**. La ficha incluye campos para anotar las incidencias observadas. La jornada completa contiene 32 ventas, 16 móviles y 16 fijas.
+
+## Autocompletar al registrar una venta
+
+Escriba los ocho dígitos del DNI. El formulario consulta primero los clientes accesibles para su cuenta. Los datos de una venta guardada con éxito se pueden recuperar en un registro posterior. El nombre y el teléfono se pueden corregir en el formulario y la dirección se escribe manualmente. Si el DNI queda incompleto, no aparece o la consulta falla, continúe con la captura manual.
+
+La demostración usa 20 fichas ficticias. Pruebe `99990001` para ver nombre y teléfono, o `99990010` para ver únicamente el nombre antes de guardar la primera venta. La siguiente consulta del segundo DNI podrá recuperar el teléfono guardado por el asesor. `12345678` permite demostrar la captura manual cuando no existe una ficha previa para ese documento.
+
+La Edge Function `consulta-dni` requiere una sesión activa. El entorno de demostración usa el modo predeterminado `demo`. Antes de habilitar el modo `real` hay que elegir un proveedor autorizado, configurar sus secretos `RENIEC_URL` y `RENIEC_TOKEN`, verificar el mapeo de su respuesta y validar en el servidor el origen del dato que se guarda con la venta. El proveedor solo completa el nombre. El teléfono se obtiene de una venta guardada en el sistema.
+
+El origen se conserva con la venta y se puede consultar en el SQL Editor.
+
+```sql
+select origen_datos_cliente, count(*) as ventas
+from public.ventas
+where origen_datos_cliente is not null
+group by origen_datos_cliente
+order by origen_datos_cliente;
+```
 
 ## Cambios de la versión 1.1.0
 
@@ -57,6 +75,9 @@ En un proyecto Supabase nuevo, ejecute los archivos SQL en este orden:
 5. `supabase/measurement-export.sql`
 6. `supabase/nombres-es-preparacion.sql`
 7. `supabase/nombres-es.sql`
+8. `supabase/dni-autocompletado.sql`
+
+Despliegue `supabase/functions/consulta-dni` en el mismo proyecto Supabase y mantenga habilitada la verificación JWT. La función usa las claves publicables del entorno de Supabase.
 
 El esquema crea un equipo y seis planes de ejemplo. En Supabase, habilite el acceso por correo y contraseña, compruebe que la Data API exponga el esquema `public` y configure las URL de retorno de Auth para la aplicación local y, si corresponde, el dominio publicado. [Guía de URL de retorno de Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 
@@ -82,7 +103,7 @@ El esquema crea un equipo y seis planes de ejemplo. En Supabase, habilite el acc
 
 ### Iniciar la aplicación
 
-Las cinco tablas de la aplicación son `public.equipos`, `public.usuarios`, `public.planes`, `public.ventas` y `public.historial`. Cada cuenta de Supabase Auth tiene su perfil comercial en `public.usuarios`. La aplicación sigue usando las funciones `save_sale`, `review_sale` y `export_measurement_run`.
+Las tablas principales de la operación son `public.equipos`, `public.usuarios`, `public.planes`, `public.ventas` y `public.historial`. Cada cuenta de Supabase Auth tiene su perfil comercial en `public.usuarios`. El autocompletado utiliza las tablas protegidas `public.clientes` y `public.dni_demo`.
 
 ```powershell
 npm run dev

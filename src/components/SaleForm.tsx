@@ -1,12 +1,22 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, Check, Clock3, FileText, Home, Info, LoaderCircle, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
-import { MEASUREMENT_CASES, type MeasurementCase, type MeasurementPhase, type Plan, type Profile, type Sale, type SaleInput, type ServiceType } from '../lib/types';
+import { MEASUREMENT_CASES, type ClientDataOrigin, type ClientDniMatch, type MeasurementCase, type MeasurementPhase, type Plan, type Profile, type Sale, type SaleInput, type ServiceType } from '../lib/types';
+import { useConsultaDni } from '../hooks/useConsultaDni';
 import { errorText, Modal, money } from './shared';
 import './forms.css';
 
 export interface SaleFormProps { sale?: Sale | null; plans: Plan[]; users: Profile[]; profile: Profile; onClose: () => void; onSaved: (sale: Sale) => void; }
-type FormValues = { client_name: string; document_type: 'DNI' | 'CE'; document_number: string; phone: string; address: string; district: string; service_type: ServiceType; operation_type: SaleInput['operation_type']; plan_id: string; decoders: string; repeaters: string; assigned_control_id: string; measure: boolean; measurement_phase: MeasurementPhase | ''; measurement_run: string; measurement_case: MeasurementCase | ''; };
+type FormValues = { client_name: string; document_type: 'DNI' | 'CE'; document_number: string; phone: string; address: string; district: string; service_type: ServiceType; operation_type: SaleInput['operation_type']; plan_id: string; decoders: string; repeaters: string; assigned_control_id: string; origen_datos_cliente: ClientDataOrigin; measure: boolean; measurement_phase: MeasurementPhase | ''; measurement_run: string; measurement_case: MeasurementCase | ''; };
+const lookupMessages = {
+  inactivo: '',
+  buscando: 'Consultando DNI…',
+  cache: 'Cliente registrado. Revisa el nombre y el teléfono.',
+  reniec_demo: 'DNI encontrado en modo demo. Completa los campos pendientes.',
+  reniec: 'DNI encontrado. Revisa el nombre y completa el teléfono.',
+  'no-encontrado': 'DNI no encontrado. Completa los datos a mano.',
+  error: 'No se pudo consultar el DNI. Completa los datos a mano.',
+};
 const appRelease = import.meta.env.VITE_IMPACTO_RELEASE as string;
 type CaptureClock = { startedAt: number; release: string };
 function monotonicNow() {
@@ -18,7 +28,7 @@ function startClock(): CaptureClock {
 }
 type Draft = { clock?: CaptureClock | null; schema: 1; saleVersion: number | null; data: FormValues; requestId: string; captureStartedAt: string; };
 type Errors = Partial<Record<keyof FormValues, string>>;
-function initialValues(sale?: Sale | null): FormValues { return { client_name: sale?.client_name || '', document_type: sale?.document_type || 'DNI', document_number: sale?.document_number || '', phone: sale?.phone || '', address: sale?.address || '', district: sale?.district || '', service_type: sale?.service_type || 'movil', operation_type: sale?.operation_type || 'linea_nueva', plan_id: sale?.plan_id || '', decoders: String(sale?.decoders || 0), repeaters: String(sale?.repeaters || 0), assigned_control_id: sale?.assigned_control_id || '', measure: false, measurement_phase: '', measurement_run: '', measurement_case: '' }; }
+function initialValues(sale?: Sale | null): FormValues { return { client_name: sale?.client_name || '', document_type: sale?.document_type || 'DNI', document_number: sale?.document_number || '', phone: sale?.phone || '', address: sale?.address || '', district: sale?.district || '', service_type: sale?.service_type || 'movil', operation_type: sale?.operation_type || 'linea_nueva', plan_id: sale?.plan_id || '', decoders: String(sale?.decoders || 0), repeaters: String(sale?.repeaters || 0), assigned_control_id: sale?.assigned_control_id || '', origen_datos_cliente: 'manual', measure: false, measurement_phase: '', measurement_run: '', measurement_case: '' }; }
 function readDraft(key: string, sale?: Sale | null): Draft | null { try { const value = JSON.parse(sessionStorage.getItem(key) || 'null') as Draft | null; if (value?.schema === 1 && value.saleVersion === (sale?.version ?? null) && value.data && typeof value.requestId === 'string' && typeof value.captureStartedAt === 'string') return value; } catch { /* Storage is optional. */ } return null; }
 function Field({ id, label, required, hint, error, children, className = '' }: { id: string; label: string; required?: boolean; hint?: string; error?: string; children: ReactNode; className?: string }) { return <div className={`sf-field ${className}`}><label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>{children}{error ? <small className="sf-field-error" id={`${id}-error`}>{error}</small> : hint ? <small id={`${id}-hint`}>{hint}</small> : null}</div>; }
 
@@ -37,6 +47,22 @@ export default function SaleForm({ sale, plans, users, profile, onClose, onSaved
   const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [restored, setRestored] = useState(Boolean(initialDraft));
+  const applyClienteDni = useCallback((dni: string, cliente: ClientDniMatch) => {
+    setValues(current => {
+      if (current.document_type !== 'DNI' || current.document_number !== dni) return current;
+      const client_name = current.client_name.trim() ? current.client_name : cliente.nombre_completo;
+      const phone = current.phone || cliente.telefono || '';
+      if (client_name === current.client_name && phone === current.phone) return current;
+      return { ...current, client_name, phone, origen_datos_cliente: cliente.origen };
+    });
+    setErrors(current => ({
+      ...current,
+      client_name: undefined,
+      phone: cliente.telefono ? undefined : current.phone,
+    }));
+  }, []);
+  const lookup = useConsultaDni(applyClienteDni);
+  const lookupMessage = lookupMessages[lookup.estado];
   const canEdit = !sale || (sale.advisor_id === profile.id && sale.status !== 'validada' && (profile.role === 'asesor' || profile.role === 'supervisor'));
   const selectedPlan = plans.find(plan => plan.id === values.plan_id);
   const originalPlan = sale && values.plan_id === sale.plan_id ? sale : null;
@@ -50,10 +76,31 @@ export default function SaleForm({ sale, plans, users, profile, onClose, onSaved
 
   useEffect(() => { try { const draft: Draft = { clock, schema: 1, saleVersion: sale?.version ?? null, data: values, requestId: requestId.current, captureStartedAt: captureStartedAt.current }; sessionStorage.setItem(storageKey, JSON.stringify(draft)); } catch { setStorageAvailable(false); } }, [storageKey, sale?.version, values, clock]);
 
-  function change<K extends keyof FormValues>(name: K, value: FormValues[K]) { setValues(current => ({ ...current, [name]: value })); setErrors(current => ({ ...current, [name]: undefined })); if (name === 'document_number' || name === 'document_type' || name === 'service_type' || name === 'address') { setDuplicate(false); setDuplicateConfirmed(false); } }
+  function change<K extends keyof FormValues>(name: K, value: FormValues[K]) { setValues(current => ({ ...current, [name]: value })); setErrors(current => ({ ...current, [name]: undefined })); if (name === 'address') { setDuplicate(false); setDuplicateConfirmed(false); } }
+  function changeDocument(document_type: FormValues['document_type'], document_number: string) {
+    if (document_type === values.document_type && document_number === values.document_number) return;
+    const clearContact = !sale && values.document_type === 'DNI' && /^\d{8}$/.test(values.document_number);
+    setValues(current => ({
+      ...current,
+      document_type,
+      document_number,
+      client_name: clearContact ? '' : current.client_name,
+      phone: clearContact ? '' : current.phone,
+      origen_datos_cliente: 'manual',
+    }));
+    setErrors(current => ({
+      ...current,
+      document_number: undefined,
+      client_name: clearContact ? undefined : current.client_name,
+      phone: clearContact ? undefined : current.phone,
+    }));
+    setDuplicate(false);
+    setDuplicateConfirmed(false);
+    lookup.buscar(!sale && profile.role !== 'control' && document_type === 'DNI' ? document_number : '');
+  }
   function changeService(service: ServiceType) { setValues(current => ({ ...current, service_type: service, operation_type: service === 'fijo' ? 'instalacion' : 'linea_nueva', plan_id: '', decoders: '0', repeaters: '0' })); setErrors({}); setDuplicate(false); setDuplicateConfirmed(false); }
   function changePlan(id: string) { setDuplicate(false); setDuplicateConfirmed(false); const plan = plans.find(item => item.id === id); setValues(current => ({ ...current, plan_id: id, decoders: (sale && id === sale.plan_id ? sale.plan_includes_tv : plan?.includes_tv) ? (Number(current.decoders) > 0 ? current.decoders : '1') : '0' })); setErrors(current => ({ ...current, plan_id: undefined, decoders: undefined })); }
-  function discardDraft() { try { sessionStorage.removeItem(storageKey); } catch { /* Storage is optional. */ } setValues(initialValues(sale)); requestId.current = crypto.randomUUID(); captureStartedAt.current = new Date().toISOString(); setClock(startClock()); setRestored(false); setErrors({}); setError(''); setDuplicate(false); setDuplicateConfirmed(false); }
+  function discardDraft() { try { sessionStorage.removeItem(storageKey); } catch { /* Storage is optional. */ } lookup.buscar(''); setValues(initialValues(sale)); requestId.current = crypto.randomUUID(); captureStartedAt.current = new Date().toISOString(); setClock(startClock()); setRestored(false); setErrors({}); setError(''); setDuplicate(false); setDuplicateConfirmed(false); }
   function validate(): Errors { const found: Errors = {}; if (values.client_name.trim().length < 3) found.client_name = 'Ingresa el nombre completo (mínimo 3 caracteres).'; if (values.client_name.trim().length > 120) found.client_name = 'El nombre admite hasta 120 caracteres.'; if (values.document_type === 'DNI' ? !/^\d{8}$/.test(values.document_number) : !/^[a-zA-Z0-9]{9,12}$/.test(values.document_number)) found.document_number = values.document_type === 'DNI' ? 'El DNI debe tener exactamente 8 dígitos.' : 'El CE debe tener entre 9 y 12 caracteres alfanuméricos.'; if (!/^9\d{8}$/.test(values.phone)) found.phone = 'El celular debe tener 9 dígitos y comenzar en 9.'; if (!originalPlan && (!selectedPlan?.active || selectedPlan.service_type !== values.service_type)) found.plan_id = 'Selecciona un plan vigente para este servicio.'; if (fixed && values.address.trim().length < 5) found.address = 'Ingresa una dirección de instalación (mínimo 5 caracteres).'; if (fixed && values.district.trim().length < 2) found.district = 'Ingresa el distrito de instalación.'; if (fixed && hasTv && ![1, 2, 3].includes(Number(values.decoders))) found.decoders = 'Selecciona entre 1 y 3 decodificadores.'; if (fixed && ![0, 1, 2].includes(Number(values.repeaters))) found.repeaters = 'Selecciona entre 0 y 2 repetidores.'; if (!sale && profile.role === 'asesor' && values.measure) {
       if (!values.measurement_phase) found.measurement_phase = 'Selecciona la fase de la medición.';
       if (!values.measurement_run.trim()) found.measurement_run = 'Ingresa el código de jornada acordado con los demás asesores.';
@@ -99,6 +146,7 @@ export default function SaleForm({ sale, plans, users, profile, onClose, onSaved
       duplicate_confirmed: duplicateConfirmed,
     };
     if (!sale) {
+      payload.origen_datos_cliente = values.origen_datos_cliente;
       payload.capture_started_at = captureStartedAt.current;
       payload.capture_duration_seconds = seconds;
       payload.app_version = appRelease;
@@ -140,9 +188,24 @@ export default function SaleForm({ sale, plans, users, profile, onClose, onSaved
           {fixed ? <div className="sf-grid sf-equipment"><Field id={fieldId('decoders')} label="Decodificadores" hint={hasTv ? 'El plan incluye televisión.' : 'Este plan no incluye televisión.'} error={errors.decoders}><select {...accessibility('decoders')} value={hasTv ? values.decoders : '0'} disabled={!hasTv || saving} onChange={event => change('decoders', event.target.value)}>{hasTv ? [1, 2, 3].map(number => <option key={number} value={number}>{number} {number === 1 ? 'decodificador' : 'decodificadores'}</option>) : <option value="0">0 · No aplica</option>}</select></Field><Field id={fieldId('repeaters')} label="Repetidores Wi-Fi" error={errors.repeaters}><select {...accessibility('repeaters')} value={values.repeaters} onChange={event => change('repeaters', event.target.value)}>{[0, 1, 2].map(number => <option key={number} value={number}>{number} {number === 1 ? 'repetidor' : 'repetidores'}</option>)}</select></Field></div> : null}
         </section>
         <section className="sf-section"><div className="sf-section-title"><span>02</span><div><h3>Datos del cliente</h3><p>Verifica los datos antes de registrar.</p></div><UserRound size={19}/></div>
-          <div className="sf-grid"><Field id={fieldId('client_name')} label="Nombres y apellidos" required error={errors.client_name} className="sf-full"><input {...accessibility('client_name')} autoComplete="name" placeholder="Nombre completo del titular" maxLength={120} value={values.client_name} onChange={event => change('client_name', event.target.value)}/></Field>
-          <Field id={fieldId('document_type')} label="Tipo de documento" required><select {...accessibility('document_type')} value={values.document_type} onChange={event => { change('document_type', event.target.value as 'DNI' | 'CE'); change('document_number', ''); }}><option value="DNI">DNI</option><option value="CE">Carné de extranjería</option></select></Field>
-          <Field id={fieldId('document_number')} label="Número de documento" required error={errors.document_number}><input {...accessibility('document_number')} inputMode={values.document_type === 'DNI' ? 'numeric' : 'text'} placeholder={values.document_type === 'DNI' ? '8 dígitos' : '9 a 12 caracteres'} maxLength={values.document_type === 'DNI' ? 8 : 12} value={values.document_number} onChange={event => change('document_number', event.target.value.replace(values.document_type === 'DNI' ? /\D/g : /[^a-zA-Z0-9]/g, ''))}/></Field>
+          <div className="sf-grid">
+          <Field id={fieldId('document_type')} label="Tipo de documento" required>
+            <select {...accessibility('document_type')} value={values.document_type}
+              onChange={event => changeDocument(event.target.value as FormValues['document_type'], '')}>
+              <option value="DNI">DNI</option><option value="CE">Carné de extranjería</option>
+            </select>
+          </Field>
+          <Field id={fieldId('document_number')} label="Número de documento" required error={errors.document_number}>
+            <input {...accessibility('document_number')}
+              aria-describedby={errors.document_number ? `${fieldId('document_number')}-error` : lookupMessage ? `${fieldId('document_number')}-consulta` : undefined}
+              inputMode={values.document_type === 'DNI' ? 'numeric' : 'text'}
+              placeholder={values.document_type === 'DNI' ? '8 dígitos' : '9 a 12 caracteres'}
+              maxLength={values.document_type === 'DNI' ? 8 : 12}
+              value={values.document_number}
+              onChange={event => changeDocument(values.document_type, event.target.value.replace(values.document_type === 'DNI' ? /\D/g : /[^a-zA-Z0-9]/g, ''))}/>
+            <small id={`${fieldId('document_number')}-consulta`} role="status" hidden={!lookupMessage}>{lookupMessage}</small>
+          </Field>
+          <Field id={fieldId('client_name')} label="Nombres y apellidos" required error={errors.client_name} className="sf-full"><input {...accessibility('client_name')} autoComplete="name" placeholder="Nombre completo del titular" maxLength={120} value={values.client_name} onChange={event => change('client_name', event.target.value)}/></Field>
           <Field id={fieldId('phone')} label="Celular de contacto" required error={errors.phone}><input {...accessibility('phone')} inputMode="numeric" autoComplete="tel-national" placeholder="9 dígitos" maxLength={9} value={values.phone} onChange={event => change('phone', event.target.value.replace(/\D/g, ''))}/></Field>
           {fixed ? <><Field id={fieldId('district')} label="Distrito de instalación" required error={errors.district}><input {...accessibility('district')} autoComplete="address-level2" placeholder="Distrito" maxLength={80} value={values.district} onChange={event => change('district', event.target.value)}/></Field><Field id={fieldId('address')} label="Dirección de instalación" required error={errors.address} className="sf-full"><input {...accessibility('address')} autoComplete="street-address" placeholder="Avenida, número, departamento y referencia" maxLength={300} value={values.address} onChange={event => change('address', event.target.value)}/></Field></> : null}
           </div>
