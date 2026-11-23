@@ -1,5 +1,11 @@
 # Verificación técnica de Impacto Móvil
 
+## Versión 1.3.0 del 23 de noviembre de 2026
+
+El dominio https://impacto-movil.vercel.app sirve el despliegue `dpl_Gd5UHwaXP9cTabbNAaJERMgJH9TA`, compilado desde el commit `d8d3306`. Supabase tiene la migración `autocompletado_dni_impacto_movil` y la función `consulta-dni` con verificación JWT habilitada.
+
+Pasaron 32 pruebas locales y 35 comprobaciones en PostgreSQL 17 aislado. Se verificaron el aislamiento por asesor, la recuperación del teléfono tras guardar, el reintento de la misma solicitud y la conservación de las mediciones. En producción se probaron la API, los permisos y el formulario con datos ficticios. El DNI recurrente completó el nombre y el teléfono, el DNI nuevo completó el nombre y un DNI sin coincidencia dejó los campos editables. Las 119 ventas anteriores conservaron sus datos.
+
 ## Versión 1.2.0 del 21 de noviembre de 2026
 
 Vercel compiló el código del commit `5d900bef0dbca55aa87092538b9e0885ded1bde5` como una publicación directa del equipo Safari. El despliegue `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z` está publicado en https://impacto-movil.vercel.app. El dominio público respondió con la versión 1.2.0, el formulario con cronómetro y la descarga del Anexo 4.
