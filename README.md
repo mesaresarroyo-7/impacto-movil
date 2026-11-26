@@ -1,4 +1,4 @@
-# Impacto Móvil 1.3.0
+# Impacto Móvil 1.3.1
 
 Sistema web para registrar, revisar y dar seguimiento a las ventas de Impacto Móvil. La interfaz usa React, TypeScript y Vite; Supabase proporciona autenticación y persistencia, con permisos por usuario, rol y equipo. El sistema requiere conexión a Internet.
 
@@ -170,7 +170,9 @@ El repositorio conserva la configuración publicable en `.env` y una plantilla p
 
 Para publicar otra instalación, importe el repositorio, seleccione Vite y configure las dos variables publicables del proyecto Supabase en Vercel. La configuración versionada define el comando de compilación y la carpeta `dist`. Registre el dominio resultante en las URL de retorno de Auth.
 
-El sitio principal ejecuta la versión **1.3.0** del commit `d8d3306`, en el despliegue `dpl_Gd5UHwaXP9cTabbNAaJERMgJH9TA`. Esta versión habilita el autocompletado de nombre y teléfono por DNI.
+La versión **1.3.1** aplica el celeste de Impacto Móvil a la interfaz.
+
+La versión **1.3.0** del commit `d8d3306` se publicó en el despliegue `dpl_Gd5UHwaXP9cTabbNAaJERMgJH9TA` y habilitó el autocompletado de nombre y teléfono por DNI.
 
 La versión anterior **1.2.0**, commit `5d900be` y despliegue `dpl_41CE2JTEsp8t3e5xz15GHhTRsq1Z`, introdujo el cronómetro y la exportación del Anexo 4.
 
